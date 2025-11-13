@@ -1,12 +1,13 @@
 import readlinesync = require("readline-sync");
 import { colors } from "./util/Colors";
+import { Produto } from "./model/Produto";
 import { ProdutoPet } from "./model/ProdutoPet";
-import { ProdutoRepositoryImpl } from "./repository/ProdutoRepositoryImpl";
+import { ProdutoController } from "./controller/ProdutoController";
 
 export function main() {
 
     let opcao: number;
-    const repositorio = new ProdutoRepositoryImpl();
+    const controller = new ProdutoController(); 
 
     while (true) {
 
@@ -25,7 +26,7 @@ export function main() {
         console.log("            0 - Sair                                 ");
         console.log("                                                     ",
             colors.reset);
-        
+
         console.log("Entre com a opção desejada: ");
         opcao = readlinesync.questionInt("");
 
@@ -39,36 +40,41 @@ export function main() {
 
         switch (opcao) {
 
-        
+            
             case 1:
                 console.clear();
                 console.log(colors.fg.whitestrong, "\n\nCadastrar Produto PET\n", colors.reset);
 
                 const nome = readlinesync.question("Nome do produto: ");
                 const preco = readlinesync.questionFloat("Preço (R$): ");
+
                 const especie = readlinesync.question("Espécie (Cachorro, Gato, etc): ");
 
+                
                 const novoProduto = new ProdutoPet(0, nome, preco, especie);
 
-                repositorio.cadastrar(novoProduto);
+                controller.cadastrar(novoProduto);
 
-                console.log(colors.fg.green, "\nProduto PET cadastrado com sucesso!", colors.reset);
+                console.log(colors.fg.green, "\nProduto cadastrado com sucesso!", colors.reset);
                 keyPress();
                 break;
+
 
             
             case 2:
                 console.log(colors.fg.whitestrong, "\n\nLista de Produtos\n", colors.reset);
-                repositorio.listarTodos();
+                controller.listarTodos();
                 keyPress();
                 break;
+
 
             
             case 3:
                 console.log(colors.fg.whitestrong, "\n\nAtualizar Produto PET\n", colors.reset);
 
                 const idAtualizar = readlinesync.questionInt("ID do produto: ");
-                const p = repositorio.procurarPorId(idAtualizar);
+
+                const p = controller.procurarPorId(idAtualizar);
 
                 if (p == null) {
                     console.log(colors.fg.red, "\nProduto não encontrado!", colors.reset);
@@ -80,24 +86,26 @@ export function main() {
                 const novoPreco = readlinesync.questionFloat("Novo preço (R$): ");
                 const novaEspecie = readlinesync.question("Nova espécie: ");
 
-                const produtoAtualizado = new ProdutoPet(idAtualizar, novoNome, novoPreco, novaEspecie);
+                const atualizado = new ProdutoPet(idAtualizar, novoNome, novoPreco, novaEspecie);
 
-                repositorio.atualizar(produtoAtualizado);
+                controller.atualizar(atualizado);
 
                 console.log(colors.fg.green, "\nProduto atualizado com sucesso!", colors.reset);
                 keyPress();
                 break;
+
 
             
             case 4:
                 console.log(colors.fg.whitestrong, "\n\nRemover Produto\n", colors.reset);
                 const idDel = readlinesync.questionInt("ID do produto: ");
 
-                repositorio.deletar(idDel);
+                controller.deletar(idDel);
 
                 console.log(colors.fg.green, "\nProduto removido com sucesso!", colors.reset);
                 keyPress();
                 break;
+
 
             
             case 5:
@@ -106,6 +114,8 @@ export function main() {
                 keyPress();
                 break;
 
+
+            
             default:
                 console.log(colors.fg.redstrong, "\nOpção inválida!\n", colors.reset);
                 keyPress();
@@ -113,6 +123,8 @@ export function main() {
         }
     }
 }
+
+
 
 function sobre(): void {
     console.log("*****************************************************");
@@ -122,6 +134,7 @@ function sobre(): void {
     console.log("GitHub: https://github.com/ZacMartinss/projeto_final_bloco_01");
     console.log("*****************************************************");
 }
+
 
 function keyPress(): void {
     console.log(colors.reset, "");
